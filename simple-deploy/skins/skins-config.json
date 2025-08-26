@@ -1,0 +1,105 @@
+{
+  "version": "1.0",
+  "lastUpdate": "2025-08-26",
+  "totalSkins": 12,
+  "skins": [
+    {
+      "id": "default-nut",
+      "name": "Default Nut Hamster",
+      "category": "basic",
+      "image": "hamster-avatar.png",
+      "price": 0,
+      "description": "默认抱坚果仓鼠 - 免费皮肤",
+      "owned": true
+    },
+    {
+      "id": "default-book",
+      "name": "Default Book Hamster",
+      "category": "basic",
+      "image": "skins/basic/default-book-hamster.png",
+      "price": 0,
+      "description": "默认拿账本仓鼠 - 免费皮肤",
+      "owned": true
+    },
+    {
+      "id": "yoga-hamster",
+      "name": "Yoga Hamster",
+      "category": "sport",
+      "image": "skins/sport/yoga-hamster.png",
+      "price": 5,
+      "description": "瑜伽仓鼠 - 运动主题"
+    },
+    {
+      "id": "tennis-hamster",
+      "name": "Tennis Hamster",
+      "category": "sport",
+      "image": "skins/sport/tennis-hamster.png",
+      "price": 8,
+      "description": "网球仓鼠 - 运动主题"
+    },
+    {
+      "id": "winter-hamster",
+      "name": "Winter Hamster",
+      "category": "season",
+      "image": "skins/season/winter-hamster.png",
+      "price": 15,
+      "description": "冬天仓鼠 - 季节主题"
+    },
+    {
+      "id": "summer-hamster",
+      "name": "Summer Hamster",
+      "category": "season",
+      "image": "skins/season/summer-hamster.png",
+      "price": 18,
+      "description": "夏天仓鼠 - 季节主题"
+    },
+    {
+      "id": "sunny-hamster",
+      "name": "Sunny Hamster",
+      "category": "season",
+      "image": "skins/season/sunny-hamster.png",
+      "price": 20,
+      "description": "晴天仓鼠 - 季节主题"
+    },
+    {
+      "id": "rainy-hamster",
+      "name": "Rainy Hamster",
+      "category": "season",
+      "image": "skins/season/rainy-hamster.png",
+      "price": 22,
+      "description": "雨天仓鼠 - 季节主题"
+    },
+    {
+      "id": "thanksgiving-hamster",
+      "name": "Thanksgiving Hamster",
+      "category": "holiday",
+      "image": "skins/holiday/thanksgiving-hamster.png",
+      "price": 25,
+      "description": "感恩节仓鼠 - 节日主题"
+    },
+    {
+      "id": "christmas-hamster",
+      "name": "Christmas Hamster",
+      "category": "holiday",
+      "image": "skins/holiday/christmas-hamster.png",
+      "price": 30,
+      "description": "圣诞仓鼠 - 节日主题"
+    },
+    {
+      "id": "space-hamster",
+      "name": "Space Hamster",
+      "category": "special",
+      "image": "skins/special/space-hamster.png",
+      "price": 40,
+      "description": "太空仓鼠 - 特殊主题"
+    },
+    {
+      "id": "golden-hamster",
+      "name": "Golden Hamster",
+      "category": "special",
+      "image": "skins/special/golden-hamster.png",
+      "price": 45,
+      "description": "金色仓鼠 - 特殊主题"
+    }
+  ]
+}

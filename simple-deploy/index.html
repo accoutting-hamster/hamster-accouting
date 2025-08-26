@@ -1,0 +1,3441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hamster Finance - Simple & Efficient Money Tracker</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Cute & Private Money Tracker with Hamster Theme">
+    <meta name="theme-color" content="#8B5A2B">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Hamster Finance">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="hamster-avatar.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="hamster-avatar.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="hamster-avatar.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="hamster-avatar.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', 'Arial', 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: transparent;
+            color: white;
+            padding: 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            height: 300px;
+        }
+
+        /* 仓鼠背景样式 */
+        .hamster-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .hamster-bg-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 1;
+        }
+
+        /* 确保内容在背景之上 */
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 结余简洁效果浮在仓鼠图片上 */
+        .balance-display {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(245, 222, 179, 0.9);
+            padding: 10px 24px;
+            text-align: center;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border: 2px solid rgba(245, 222, 179, 0.8);
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 200px;
+        }
+
+        .balance-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #8B5A2B;
+            text-shadow: 0 1px 3px rgba(255, 255, 255, 0.8);
+            white-space: nowrap;
+        }
+
+        .balance-amount {
+            font-size: 20px;
+            font-weight: bold;
+            color: #8B5A2B;
+            text-shadow: 0 1px 3px rgba(255, 255, 255, 0.8);
+            white-space: nowrap;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Marker Felt', cursive;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        /* 金币系统样式 */
+        .coin-system {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .coin-display {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #8B4513;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
+            transition: all 0.3s ease;
+            border: 2px solid #FFD700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 80px;
+            justify-content: center;
+            animation: coinGlow 2s ease-in-out infinite alternate;
+        }
+
+        .coin-display:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.6);
+        }
+
+        @keyframes coinGlow {
+            0% {
+                box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
+            }
+            100% {
+                box-shadow: 0 4px 20px rgba(255, 215, 0, 0.8);
+            }
+        }
+
+        .coin-icon {
+            font-size: 16px;
+        }
+
+        .coin-number {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* 排行榜样式已移除 - 保持轻量级 */
+
+        /* 皮肤商店样式 */
+        .skin-shop-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .skin-shop-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 15px;
+            width: 95%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .skin-shop-header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #8B4513;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .skin-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .skin-item {
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .skin-item:hover {
+            border-color: #FFD700;
+            transform: scale(1.02);
+        }
+
+        .skin-item.selected {
+            border-color: #FFD700;
+            background: linear-gradient(135deg, #fff8dc, #fafad2);
+        }
+
+        .skin-item.owned {
+            border-color: #4CAF50;
+        }
+
+        .skin-item.current {
+            border-color: #2196F3;
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+        }
+
+        .skin-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .skin-name {
+            font-size: 12px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0;
+            flex: 1;
+        }
+
+        .skin-price {
+            font-size: 11px;
+            color: #666;
+            text-align: right;
+            min-width: 40px;
+        }
+
+        .skin-price.coins {
+            color: #FFD700;
+            font-weight: bold;
+        }
+
+        .owned-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #4CAF50;
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+
+        .current-badge {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            background: #2196F3;
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+
+        .shop-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn-buy, .btn-equip, .btn-cancel {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-buy {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #8B4513;
+        }
+
+        .btn-equip {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+        }
+
+        .btn-cancel {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .btn-buy:hover, .btn-equip:hover, .btn-cancel:hover {
+            transform: scale(1.05);
+        }
+
+        .close-skin-shop {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 20px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .close-skin-shop:hover {
+            color: #333;
+        }
+
+
+
+        .balance-amount.updated {
+            animation: balanceBounce 0.8s ease;
+        }
+
+        @keyframes balanceBounce {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.15); }
+            50% { transform: scale(0.95); }
+            75% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', 'Arial', sans-serif;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        /* 可点击时间显示样式 */
+        .clickable-time-display {
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            background: rgba(245, 222, 179, 0.9);
+            padding: 8px 16px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .time-segment {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            min-width: 40px;
+        }
+
+        .time-segment:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .time-segment .time-value {
+            font-size: 14px;
+            color: #8B5A2B;
+            font-weight: bold;
+            margin-bottom: 2px;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Marker Felt', cursive;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+            letter-spacing: 0.5px;
+        }
+
+        .time-segment .time-label {
+            font-size: 10px;
+            color: #8B5A2B;
+            font-weight: 500;
+        }
+
+        .time-separator {
+            color: #8B5A2B;
+            font-size: 12px;
+            font-weight: normal;
+            margin: 0 2px;
+        }
+
+        .monthly-indicator, .yearly-indicator {
+            margin-left: 8px;
+            padding: 4px 8px;
+            background: rgba(245, 222, 179, 0.8);
+            border-radius: 12px;
+            border: 1px solid rgba(245, 222, 179, 0.6);
+        }
+
+        .indicator-text {
+            font-size: 10px;
+            color: #8B5A2B;
+            font-weight: 500;
+        }
+
+        .edit-name-btn {
+            background: none;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            margin-left: 8px;
+            opacity: 0.7;
+        }
+
+        .edit-name-btn:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .edit-name-btn-hamster {
+            transition: all 0.3s ease;
+        }
+
+        .edit-name-btn-hamster:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn-cancel {
+            background: linear-gradient(45deg, #E6A857, #F5DEB3);
+            color: #8B5A2B;
+        }
+
+        .btn-cancel:hover {
+            background: linear-gradient(45deg, #D2B48C, #E6A857);
+            color: #5C4033;
+        }
+
+        .btn-feedback {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            margin-top: 10px;
+            font-size: 14px;
+            padding: 12px 20px;
+        }
+
+        .btn-feedback:hover {
+            background: linear-gradient(45deg, #45a049, #4CAF50);
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid rgba(139, 90, 43, 0.2);
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: 'Helvetica Neue', 'Arial', 'Segoe UI', 'Roboto', sans-serif;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.8);
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #8B5A2B;
+        }
+
+        /* 时间选择器面板样式 */
+        .time-selector-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .time-selector-panel {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            max-width: 300px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .time-selector-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .time-selector-header h4 {
+            margin: 0;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .close-time-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #666;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s;
+        }
+
+        .close-time-btn:hover {
+            background-color: #f0f0f0;
+        }
+
+        /* 自定义确认消息框样式 */
+        .custom-alert-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .custom-alert-content {
+            background-color: white;
+            margin: 20% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        .custom-alert-message {
+            color: #8B4513;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .time-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .time-option {
+            padding: 12px 15px;
+            border: 2px solid #f0f0f0;
+            border-radius: 15px;
+            background: white;
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .time-option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateY(-2px);
+        }
+
+        .time-option.active {
+            border-color: #667eea;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        /* 月份选择器样式 */
+        .month-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .month-option {
+            padding: 12px 15px;
+            border: 2px solid #f0f0f0;
+            border-radius: 15px;
+            background: white;
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .month-option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateY(-2px);
+        }
+
+        .month-option.active {
+            border-color: #667eea;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        /* 年份和日期选择器样式 */
+        .year-options, .day-options {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            scrollbar-width: thin;
+            scrollbar-color: #667eea #f0f0f0;
+        }
+
+        /* 自定义滚动条样式 */
+        .year-options::-webkit-scrollbar, .day-options::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .year-options::-webkit-scrollbar-track, .day-options::-webkit-scrollbar-track {
+            background: #f0f0f0;
+            border-radius: 3px;
+        }
+
+        .year-options::-webkit-scrollbar-thumb, .day-options::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 3px;
+        }
+
+        .year-options::-webkit-scrollbar-thumb:hover, .day-options::-webkit-scrollbar-thumb:hover {
+            background: #5a6fd8;
+        }
+
+        .year-option, .day-option {
+            padding: 12px 15px;
+            border: 2px solid #f0f0f0;
+            border-radius: 15px;
+            background: white;
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .year-option:hover, .day-option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateY(-2px);
+        }
+
+        .year-option.active, .day-option.active {
+            border-color: #667eea;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        /* 空状态样式 */
+        .empty-chart {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .empty-chart .hamster-avatar {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .empty-chart .hamster-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .empty-chart h3 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .empty-chart p {
+            font-size: 14px;
+            color: #888;
+        }
+
+        .balance {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .balance.positive {
+            color: #2ecc71;
+        }
+
+        .balance.negative {
+            color: #e74c3c;
+        }
+
+        .add-transaction {
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 600;
+            color: #8B5A2B;
+            font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', 'Arial', sans-serif;
+            letter-spacing: 0.3px;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid rgba(139, 90, 43, 0.2);
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', 'Arial', sans-serif;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #8B5A2B;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #8B5A2B, #E6A857);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', 'Arial', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+
+
+        /* 描述建议按钮样式 */
+        .description-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .description-suggestion-btn {
+            background: rgba(139, 90, 43, 0.1);
+            border: 1px solid rgba(139, 90, 43, 0.3);
+            color: #8B5A2B;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .description-suggestion-btn:hover {
+            background: rgba(139, 90, 43, 0.2);
+            border-color: rgba(139, 90, 43, 0.5);
+            transform: scale(1.05);
+        }
+
+        .description-suggestion-btn:active {
+            transform: scale(0.95);
+        }
+
+        .transaction-buttons {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .btn-income {
+            background: transparent;
+            border: none;
+            padding: 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-expense {
+            background: transparent;
+            border: none;
+            padding: 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+
+
+        .btn-image {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-image:hover {
+            transform: scale(1.1);
+            filter: brightness(1.1);
+        }
+
+        .chart-icon {
+            width: 16px;
+            height: 16px;
+            vertical-align: middle;
+            margin: 0 1px;
+        }
+
+        .form-icon {
+            width: 18px;
+            height: 18px;
+            vertical-align: middle;
+            margin: 0 2px;
+        }
+
+        .transaction-form {
+            background: rgba(245, 222, 179, 0.95);
+            border-radius: 20px;
+            padding: 15px;
+            margin-top: 10px;
+            box-shadow: 0 8px 25px rgba(139, 90, 43, 0.15);
+            border: 2px solid rgba(139, 90, 43, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .form-header {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(139, 90, 43, 0.2);
+        }
+
+        .form-header h3 {
+            margin: 0;
+            color: #333;
+            font-size: 18px;
+            font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', 'Arial', sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .close-btn {
+            background: rgba(139, 90, 43, 0.1);
+            border: 1px solid rgba(139, 90, 43, 0.3);
+            font-size: 16px;
+            color: #8B5A2B;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background-color: rgba(139, 90, 43, 0.2);
+            transform: scale(1.1);
+        }
+
+        .btn-submit {
+            background: linear-gradient(45deg, #8B5A2B, #E6A857);
+            margin-top: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(139, 90, 43, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 
+                0 6px 20px rgba(0, 0, 0, 0.15),
+                inset 0 2px 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+
+
+
+
+        .transactions {
+            padding: 20px;
+        }
+
+        .transaction {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #ddd;
+        }
+
+        .transaction.income {
+            border-left-color: #2ecc71;
+        }
+
+        .transaction.expense {
+            border-left-color: #e74c3c;
+        }
+
+        .transaction-info {
+            flex: 1;
+        }
+
+        .transaction-title {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .transaction-category {
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        .transaction-amount {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .transaction-amount.income {
+            color: #8B5A2B;
+        }
+
+        .transaction-amount.expense {
+            color: #E6A857;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .hamster-avatar {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(45deg, #ff9a9e, #fecfef);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .hamster-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #ddd;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Marker Felt', cursive;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-value.updated {
+            animation: numberBounce 0.6s ease;
+        }
+
+        @keyframes numberBounce {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .income-stat .stat-value {
+            color: #8B5A2B;
+        }
+
+        .expense-stat .stat-value {
+            color: #E6A857;
+        }
+
+        /* 果冻柱状图样式 */
+        .charts-container {
+            padding: 20px;
+        }
+
+        .chart-section h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 18px;
+            font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', 'Arial', sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .charts {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        .chart {
+            flex: 1;
+            max-width: 150px;
+        }
+
+        .chart-title {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 25px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .chart-bar-container {
+            height: 180px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 40px;
+            position: relative;
+            margin-top: 20px;
+        }
+
+        .chart-bar {
+            width: 80px;
+            height: 100%;
+            background: transparent;
+            border-radius: 8px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .chart-bar:hover {
+            transform: scale(1.05);
+        }
+
+        .income-bar {
+            border-color: rgba(139, 90, 43, 0.3);
+        }
+
+        .expense-bar {
+            border-color: rgba(230, 168, 87, 0.3);
+        }
+
+        .bar-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            border-radius: 6px;
+            transition: height 0.5s ease;
+            pointer-events: none;
+        }
+
+        .income-bar .bar-fill {
+            background: #8B5A2B;
+        }
+
+        .expense-bar .bar-fill {
+            background: #E6A857;
+        }
+
+
+
+
+
+        /* 弹窗样式 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            background: linear-gradient(45deg, #8B5A2B, #E6A857);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', 'Arial', sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .modal-body {
+            padding: 20px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #ddd;
+        }
+
+        .transaction-item.income {
+            border-left-color: #2ecc71;
+        }
+
+        .transaction-item.expense {
+            border-left-color: #e74c3c;
+        }
+
+        .transaction-info {
+            flex: 1;
+        }
+
+        .transaction-title {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .transaction-category {
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        .transaction-amount {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .transaction-amount.income {
+            color: #8B5A2B;
+        }
+
+        .transaction-amount.expense {
+            color: #E6A857;
+        }
+
+        .empty-chart {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .empty-chart .hamster-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #ff9a9e, #fecfef);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* 分类分组样式 */
+        .category-group {
+            margin-bottom: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .category-header {
+            background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e0e0e0;
+            flex-wrap: wrap;
+            gap: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .category-header:hover {
+            background: linear-gradient(45deg, #e9ecef, #dee2e6);
+        }
+
+        .expand-icon {
+            font-size: 12px;
+            color: #6c757d;
+            transition: transform 0.2s ease;
+        }
+
+        .category-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .category-total {
+            font-weight: bold;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .category-total:not([style*="color"]) {
+            color: #8B5A2B;
+        }
+
+        .category-total.expense-total {
+            color: #E6A857;
+        }
+
+        .category-items {
+            background: white;
+        }
+
+        .transaction-date {
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+                max-width: 100%;
+            }
+
+            .header h1 {
+                font-size: 24px;
+                margin-bottom: 10px;
+            }
+
+            .balance {
+                font-size: 28px;
+                margin-bottom: 15px;
+            }
+
+            .clickable-time-display {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 2px;
+                margin-bottom: 20px;
+                justify-content: center;
+                align-items: center;
+            }
+
+            .time-segment {
+                padding: 6px 8px;
+                font-size: 12px;
+                white-space: nowrap;
+                min-width: auto;
+            }
+
+            .hamster-section {
+                flex-direction: column;
+                gap: 15px;
+                margin-bottom: 20px;
+            }
+
+            .hamster-name-section {
+                width: 100%;
+            }
+
+            .encouragement-section {
+                width: 100%;
+            }
+
+            .input-group {
+                margin-bottom: 15px;
+            }
+
+            .input-group label {
+                font-size: 14px;
+            }
+
+            .input-group input, .input-group select {
+                padding: 10px;
+                font-size: 14px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .action-btn {
+                width: 100%;
+                padding: 15px;
+                font-size: 16px;
+            }
+
+            .stats-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .stat-item {
+                width: 100%;
+                padding: 15px;
+            }
+
+            .chart-bar-container {
+                height: 150px;
+                gap: 20px;
+            }
+
+            .chart-bar {
+                width: 60px;
+                border-radius: 6px;
+            }
+
+            .bar-fill {
+                border-radius: 4px;
+            }
+
+            .chart-title {
+                font-size: 16px;
+                margin-bottom: 10px;
+            }
+
+            .modal-content {
+                width: 95%;
+                max-width: none;
+                margin: 10px;
+            }
+
+            .modal-header {
+                padding: 15px;
+            }
+
+            .modal-header h3 {
+                font-size: 16px;
+            }
+
+            .modal-body {
+                padding: 15px;
+            }
+
+            .category-header {
+                padding: 10px 12px;
+                font-size: 14px;
+            }
+
+            .transaction-item {
+                padding: 10px;
+            }
+
+            .transaction-title {
+                font-size: 14px;
+            }
+
+            .transaction-date {
+                font-size: 12px;
+            }
+
+            .transaction-amount {
+                font-size: 14px;
+            }
+
+            .time-selector-panel {
+                width: 90%;
+                max-width: 300px;
+            }
+
+            .year-options, .month-options, .day-options {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+            }
+
+            .year-option, .month-option, .day-option {
+                padding: 8px;
+                font-size: 14px;
+            }
+        }
+
+        /* iPhone SE 等小屏设备 */
+        @media (max-width: 375px) {
+            .container {
+                padding: 8px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .balance {
+                font-size: 24px;
+            }
+
+            .chart-bar {
+                width: 50px;
+                border-radius: 25px;
+            }
+
+            .bar-fill {
+                border-radius: 23px;
+            }
+
+            .action-btn {
+                padding: 12px;
+                font-size: 14px;
+            }
+
+            .modal-content {
+                width: 98%;
+                margin: 5px;
+            }
+        }
+
+        /* 横屏模式优化 */
+        @media (max-width: 768px) and (orientation: landscape) {
+            .hamster-section {
+                flex-direction: row;
+                gap: 20px;
+            }
+
+            .hamster-name-section, .encouragement-section {
+                width: 48%;
+            }
+
+            .stats-container {
+                flex-direction: row;
+                gap: 10px;
+            }
+
+            .stat-item {
+                width: 48%;
+                padding: 10px;
+            }
+
+            .chart-bar-container {
+                height: 120px;
+            }
+        }
+
+        /* 触摸优化 */
+        @media (hover: none) and (pointer: coarse) {
+            .action-btn, .time-segment, .category-header, .chart-bar {
+                min-height: 44px;
+                min-width: 44px;
+            }
+
+            .input-group input, .input-group select {
+                min-height: 44px;
+            }
+
+            .modal-content {
+                max-height: 90vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <!-- 仓鼠背景图片 -->
+            <div class="hamster-background">
+                <img src="hamster-avatar.png" alt="Hamster Background" class="hamster-bg-img">
+                <!-- 用户名编辑按钮 - 左上角 -->
+                <button class="edit-name-btn-hamster" onclick="showNameEdit()" title="Edit Hamster Name" style="position: absolute; top: 10px; left: 10px; background: rgba(139, 90, 43, 0.9); color: white; border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 16px; cursor: pointer; z-index: 10; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.3);">✏️</button>
+            </div>
+            
+            <!-- 金币系统 -->
+            <div class="coin-system">
+                <div class="coin-display" id="coinDisplay" onclick="showSkinShop()" title="Change Skin">
+                    <span class="coin-icon">💰</span>
+                    <span class="coin-number" id="coinNumber">0</span>
+                </div>
+            </div>
+            
+            <!-- 结余果冻效果浮在仓鼠脚部 -->
+            <div class="balance-display" id="balanceDisplay">
+                <div class="balance-title" id="balanceTitle">Hammy's Treasure</div>
+                <div class="balance-amount" id="balance">$0.00</div>
+            </div>
+            
+
+            
+            <!-- 年份选择器 -->
+            <div class="time-selector-overlay" id="yearSelectorOverlay" style="display: none;">
+                <div class="time-selector-panel">
+                    <div class="time-selector-header">
+                        <h4>Select Year</h4>
+                        <button class="close-time-btn" onclick="hideYearSelector()">✕</button>
+                    </div>
+                    <div class="year-options" id="yearOptions">
+                        <!-- 年份选项将动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 月份选择器 -->
+            <div class="time-selector-overlay" id="monthSelectorOverlay" style="display: none;">
+                <div class="time-selector-panel">
+                    <div class="time-selector-header">
+                        <h4>Select Month</h4>
+                        <button class="close-time-btn" onclick="hideMonthSelector()">✕</button>
+                    </div>
+                    <div class="month-options">
+                        <button class="month-option" onclick="selectMonth(1)">Jan</button>
+                        <button class="month-option" onclick="selectMonth(2)">Feb</button>
+                        <button class="month-option" onclick="selectMonth(3)">Mar</button>
+                        <button class="month-option" onclick="selectMonth(4)">Apr</button>
+                        <button class="month-option" onclick="selectMonth(5)">May</button>
+                        <button class="month-option" onclick="selectMonth(6)">Jun</button>
+                        <button class="month-option" onclick="selectMonth(7)">Jul</button>
+                        <button class="month-option" onclick="selectMonth(8)">Aug</button>
+                        <button class="month-option" onclick="selectMonth(9)">Sep</button>
+                        <button class="month-option" onclick="selectMonth(10)">Oct</button>
+                        <button class="month-option" onclick="selectMonth(11)">Nov</button>
+                        <button class="month-option" onclick="selectMonth(12)">Dec</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 日期选择器 -->
+            <div class="time-selector-overlay" id="daySelectorOverlay" style="display: none;">
+                <div class="time-selector-panel">
+                    <div class="time-selector-header">
+                        <h4>Select Day</h4>
+                        <button class="close-time-btn" onclick="hideDaySelector()">✕</button>
+                    </div>
+                    <div class="day-options" id="dayOptions">
+                        <!-- 日期选项将动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 可点击的时间显示 -->
+        <div class="clickable-time-display">
+            <div class="time-segment" onclick="showMonthSelector()">
+                <span class="time-value" id="currentMonth">Aug</span>
+            </div>
+            <div class="time-separator"> </div>
+            <div class="time-segment" onclick="showDaySelector()">
+                <span class="time-value" id="currentDay">24</span>
+            </div>
+            <div class="time-separator"> </div>
+            <div class="time-segment" onclick="showYearSelector()">
+                <span class="time-value" id="currentYear">2025</span>
+            </div>
+            <div class="time-separator"> </div>
+            <div class="time-segment" onclick="showYearlyStats()">
+                <span class="time-value">📈 Annual</span>
+            </div>
+            <div class="yearly-indicator" id="yearlyIndicator" style="display: none;">
+                <span class="indicator-text">📈 Yearly Total</span>
+            </div>
+        </div>
+
+
+
+        <!-- 用户名编辑弹窗 -->
+        <div id="nameEditModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Give Your Hamster a Name!</h3>
+                    <button class="close-btn" onclick="hideNameEdit()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="hamsterNameInput">Hamster Name:</label>
+                        <input type="text" id="hamsterNameInput" placeholder="e.g., Hammy, Fluffy, Peanut..." value="">
+                    </div>
+                    <div class="modal-buttons">
+                        <button class="btn btn-feedback" onclick="showFeedbackForm()">💌 Chat</button>
+                        <button class="btn btn-submit" onclick="saveHamsterName()">Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 反馈弹窗 -->
+        <div id="feedbackModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>💌 Feedback</h3>
+                    <button class="close-btn" onclick="hideFeedbackForm()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="feedbackMessage">What would you like to tell Hamster Lady?</label>
+                        <textarea id="feedbackMessage" rows="6" placeholder="Share your thoughts, suggestions, or any issues..." required></textarea>
+                    </div>
+                    <div class="modal-buttons">
+                        <button class="btn btn-cancel" onclick="hideFeedbackForm()">Cancel</button>
+                        <button class="btn btn-submit" onclick="sendFeedback()">Send Message</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="add-transaction">
+            
+            <div class="transaction-buttons">
+                <button class="btn btn-income" onclick="showIncomeForm()">
+                    <img src="nut.png" alt="Nut" class="btn-image">
+                </button>
+                <button class="btn btn-expense" onclick="showExpenseForm()">
+                    <img src="nut-shell.png" alt="Nut Shell" class="btn-image">
+                </button>
+            </div>
+
+            <!-- 收入表单 -->
+            <div id="incomeForm" class="transaction-form" style="display: none;">
+                <div class="form-header">
+                    <button class="close-btn" onclick="hideForms()">✕</button>
+                </div>
+                <div class="form-group">
+                    <label for="incomeAmount">Amount</label>
+                    <input type="text" id="incomeAmount" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label for="incomeCategory">Category</label>
+                    <select id="incomeCategory">
+                        <option value="salary">Salary</option>
+                        <option value="bonus">Bonus</option>
+                        <option value="pocketMoney">Allowance</option>
+                        <option value="surprise">Surprise Income</option>
+                        <option value="other">Other Income</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="incomeTitle">Description (Optional)</label>
+                    <input type="text" id="incomeTitle" placeholder="e.g., Monthly salary, Year-end bonus, Part-time job, Gift, Investment return... (optional)">
+                    <div class="description-suggestions" id="incomeDescriptionSuggestions">
+                        <!-- 常用描述按钮将在这里显示 -->
+                    </div>
+                </div>
+                <button class="btn btn-submit" onclick="addIncome()">Nut Collected!</button>
+            </div>
+
+            <!-- 支出表单 -->
+            <div id="expenseForm" class="transaction-form" style="display: none;">
+                <div class="form-header">
+                    <button class="close-btn" onclick="hideForms()">✕</button>
+                </div>
+                <div class="form-group">
+                    <label for="expenseAmount">Amount</label>
+                    <input type="text" id="expenseAmount" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label for="expenseCategory">Category</label>
+                    <select id="expenseCategory">
+                        <option value="foodPurchase">Food & Groceries</option>
+                        <option value="restaurant">Restaurant & Takeout</option>
+                        <option value="fashion">Fashion, Beauty & Care</option>
+                        <option value="ownVehicle">Vehicle & Public Transport</option>
+                        <option value="entertainment">Entertainment</option>
+                        <option value="study">Education & Research</option>
+                        <option value="housing">Housing, Utilities & Pet Care</option>
+                        <option value="medical">Medical & Healthcare</option>
+                        <option value="insurance">Insurance</option>
+                        <option value="taxes">Taxes</option>                        <option value="other">Other Expenses</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="expenseTitle">Description (Optional)</label>
+                    <input type="text" id="expenseTitle" placeholder="e.g., Groceries, Takeout, Clothes, Cosmetics, Gas, Taxi, Rent, Games, Books, Pet supplies... (optional)">
+                    <div class="description-suggestions" id="expenseDescriptionSuggestions">
+                        <!-- 常用描述按钮将在这里显示 -->
+                    </div>
+                </div>
+                <button class="btn btn-submit" onclick="addExpense()">Nut Consumed!</button>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat income-stat">
+                <div class="stat-value" id="totalIncome">$0.00</div>
+            </div>
+            <div class="stat expense-stat">
+                <div class="stat-value" id="totalExpense">$0.00</div>
+            </div>
+        </div>
+
+
+        <div class="charts-container" id="chartsContainer">
+            <div class="chart-section">
+                <div class="charts">
+                    <div class="chart">
+                        <div class="chart-bar-container">
+                            <div class="chart-bar income-bar" id="incomeBar" onclick="showIncomeDetails()">
+                                <div class="bar-fill" id="incomeBarFill"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart">
+                        <div class="chart-bar-container">
+                            <div class="chart-bar expense-bar" id="expenseBar" onclick="showExpenseDetails()">
+                                <div class="bar-fill" id="expenseBarFill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- 明细弹窗 -->
+        <div id="detailModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modalTitle">Transaction Details</h3>
+                    <button class="close-btn" onclick="closeModal()">✕</button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    <!-- 明细内容将在这里显示 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 存储交易记录、仓鼠名字和鼓励语
+        let transactions = [];
+        let hamsterName = 'Hammy';
+        let descriptionHistory = [];
+        
+        // 从localStorage加载数据
+        try {
+            const savedTransactions = localStorage.getItem('transactions');
+            if (savedTransactions) {
+                transactions = JSON.parse(savedTransactions);
+                console.log('从localStorage加载交易:', transactions);
+            }
+            
+            const savedHamsterName = localStorage.getItem('hamsterName');
+            if (savedHamsterName) {
+                hamsterName = savedHamsterName;
+            }
+            
+            const savedDescriptionHistory = localStorage.getItem('descriptionHistory');
+            if (savedDescriptionHistory) {
+                descriptionHistory = JSON.parse(savedDescriptionHistory);
+            }
+        } catch (error) {
+            console.error('加载localStorage数据失败:', error);
+        }
+        
+        // 时间筛选相关变量
+        let filteredTransactions = [];
+        let selectedYear = new Date().getFullYear();
+        let selectedMonth = new Date().getMonth() + 1;
+        let selectedDay = new Date().getDate();
+
+        // 初始化页面
+        function init() {
+            updateTimeDisplay();
+            applyTimeFilter();
+            updateBalance();
+            updateStats();
+            updateCharts();
+            updateDescriptionSuggestions();
+        }
+
+
+
+        // 显示收入表单
+        function showIncomeForm() {
+            document.getElementById('incomeForm').style.display = 'block';
+            document.getElementById('expenseForm').style.display = 'none';
+            updateDescriptionSuggestions();
+            document.getElementById('incomeAmount').focus();
+        }
+
+        // 显示支出表单
+        function showExpenseForm() {
+            document.getElementById('expenseForm').style.display = 'block';
+            document.getElementById('incomeForm').style.display = 'none';
+            updateDescriptionSuggestions();
+            document.getElementById('expenseAmount').focus();
+        }
+
+        // 隐藏所有表单
+        function hideForms() {
+            document.getElementById('incomeForm').style.display = 'none';
+            document.getElementById('expenseForm').style.display = 'none';
+        }
+
+        // 添加收入记录
+        function addIncome() {
+            const title = document.getElementById('incomeTitle').value.trim();
+            const amount = parseFloat(document.getElementById('incomeAmount').value);
+            const category = document.getElementById('incomeCategory').value;
+
+            if (!amount || amount <= 0) {
+                alert('Please enter an amount!');
+                return;
+            }
+
+            // 使用选中的日期
+            const currentDate = new Date(selectedYear, selectedMonth - 1, selectedDay);
+            const formattedDate = currentDate.toLocaleDateString('en-US');
+
+            const transaction = {
+                id: Date.now(),
+                title: title || getCategoryName(category), // 如果没有描述，使用分类名称
+                amount: amount,
+                type: 'income',
+                category: category,
+                date: formattedDate
+            };
+
+            // 保存描述到历史记录
+            if (title && title.trim() !== '') {
+                addToDescriptionHistory(title);
+            }
+
+            transactions.push(transaction);
+            saveTransactions();
+            console.log('添加收入交易:', transaction);
+            console.log('所有交易:', transactions);
+            
+            // 新添加的交易总是属于当前选中的日期，直接添加到筛选结果中
+            filteredTransactions.push(transaction);
+            
+            console.log('筛选后交易:', filteredTransactions);
+            updateBalance(); // 更新余额
+            updateStats(); // 更新统计
+            updateCharts(); // 更新图表
+
+            // 添加金币奖励
+            addCoins(1, 'Income Record');
+
+            // 清空表单并隐藏
+            document.getElementById('incomeTitle').value = '';
+            document.getElementById('incomeAmount').value = '';
+            document.getElementById('incomeCategory').value = 'salary';
+            hideForms();
+
+
+        }
+
+        // 添加支出记录
+        function addExpense() {
+            const title = document.getElementById('expenseTitle').value.trim();
+            const amount = parseFloat(document.getElementById('expenseAmount').value);
+            const category = document.getElementById('expenseCategory').value;
+
+            if (!amount || amount <= 0) {
+                alert('Please enter an amount!');
+                return;
+            }
+
+            // 使用选中的日期
+            const currentDate = new Date(selectedYear, selectedMonth - 1, selectedDay);
+            const formattedDate = currentDate.toLocaleDateString('en-US');
+
+            const transaction = {
+                id: Date.now(),
+                title: title || getCategoryName(category), // 如果没有描述，使用分类名称
+                amount: amount,
+                type: 'expense',
+                category: category,
+                date: formattedDate
+            };
+
+            // 保存描述到历史记录
+            if (title && title.trim() !== '') {
+                addToDescriptionHistory(title);
+            }
+
+            transactions.push(transaction);
+            saveTransactions();
+            console.log('添加支出交易:', transaction);
+            console.log('所有交易:', transactions);
+            
+            // 新添加的交易总是属于当前选中的日期，直接添加到筛选结果中
+            filteredTransactions.push(transaction);
+            
+            console.log('筛选后交易:', filteredTransactions);
+            updateBalance(); // 更新余额
+            updateStats(); // 更新统计
+            updateCharts(); // 更新图表
+
+            // 添加金币奖励
+            addCoins(1, 'Expense Record');
+
+            // 清空表单并隐藏
+            document.getElementById('expenseTitle').value = '';
+            document.getElementById('expenseAmount').value = '';
+            document.getElementById('expenseCategory').value = 'foodPurchase';
+            hideForms();
+
+
+        }
+
+
+
+        // 显示收入明细
+        function showIncomeDetails() {
+            console.log('showIncomeDetails 被调用');
+            const incomeTransactions = filteredTransactions
+                .filter(t => t.type === 'income')
+                .slice();
+
+            if (incomeTransactions.length === 0) {
+                showModal('Income Details', '<p style="text-align: center; color: #666;">No income records</p>');
+                return;
+            }
+
+            // 计算总收入
+            const totalIncome = incomeTransactions.reduce((sum, t) => sum + t.amount, 0);
+
+            // 按分类分组（使用英文名称）
+            const groupedTransactions = {};
+            incomeTransactions.forEach(transaction => {
+                const categoryName = getCategoryName(transaction.category, 'income');
+                if (!groupedTransactions[categoryName]) {
+                    groupedTransactions[categoryName] = [];
+                }
+                groupedTransactions[categoryName].push(transaction);
+            });
+
+            let detailsHtml = '';
+            
+            // 计算每个分类的总金额和百分比，然后排序
+            const categoryStats = Object.keys(groupedTransactions).map(categoryName => {
+                const categoryTransactions = groupedTransactions[categoryName];
+                const categoryTotal = categoryTransactions.reduce((sum, t) => sum + t.amount, 0);
+                const percentage = totalIncome > 0 ? ((categoryTotal / totalIncome) * 100) : 0;
+                return {
+                    categoryName,
+                    categoryTransactions,
+                    categoryTotal,
+                    percentage
+                };
+            });
+            
+            // 按百分比从高到低排序
+            categoryStats.sort((a, b) => b.percentage - a.percentage);
+            
+            // 为每个分类创建分组
+            categoryStats.forEach(stat => {
+                const percentage = stat.percentage.toFixed(1);
+                
+                detailsHtml += `
+                    <div class="category-group">
+                        <div class="category-header" onclick="toggleCategoryDetails(this)">
+                            <span class="category-name">${stat.categoryName}</span>
+                            <span class="category-total">+$${stat.categoryTotal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} (${percentage}%)</span>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="category-items" style="display: none;">
+                            ${stat.categoryTransactions.map(transaction => `
+                                <div class="transaction-item income">
+                                    <div class="transaction-info">
+                                        <div class="transaction-title">${transaction.title}</div>
+                                        <div class="transaction-date">${new Date(transaction.date).toLocaleDateString('en-US')}</div>
+                                    </div>
+                                    <div class="transaction-amount income">
+                                        +$${transaction.amount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            // 调试信息：显示所有分类
+            console.log('Income Categories:', Object.keys(groupedTransactions));
+            console.log('Category Mapping:', categoryStats.map(stat => ({categoryName: stat.categoryName, count: stat.categoryTransactions.length})));
+            console.log('Raw transaction categories:', incomeTransactions.map(t => t.category));
+            
+            showModal('Income Details', detailsHtml);
+        }
+
+        // 显示支出明细
+        function showExpenseDetails() {
+            console.log('showExpenseDetails 被调用');
+            const expenseTransactions = filteredTransactions
+                .filter(t => t.type === 'expense')
+                .slice();
+
+            if (expenseTransactions.length === 0) {
+                showModal('Expense Details', '<p style="text-align: center; color: #666;">No expense records</p>');
+                return;
+            }
+
+            // 计算总支出
+            const totalExpense = expenseTransactions.reduce((sum, t) => sum + t.amount, 0);
+
+            // 按分类分组（使用英文名称）
+            const groupedTransactions = {};
+            expenseTransactions.forEach(transaction => {
+                const categoryName = getCategoryName(transaction.category, 'expense');
+                if (!groupedTransactions[categoryName]) {
+                    groupedTransactions[categoryName] = [];
+                }
+                groupedTransactions[categoryName].push(transaction);
+            });
+
+            let detailsHtml = '';
+            
+            // 计算每个分类的总金额和百分比，然后排序
+            const categoryStats = Object.keys(groupedTransactions).map(categoryName => {
+                const categoryTransactions = groupedTransactions[categoryName];
+                const categoryTotal = categoryTransactions.reduce((sum, t) => sum + t.amount, 0);
+                const percentage = totalExpense > 0 ? ((categoryTotal / totalExpense) * 100) : 0;
+                return {
+                    categoryName,
+                    categoryTransactions,
+                    categoryTotal,
+                    percentage
+                };
+            });
+            
+            // 按百分比从高到低排序
+            categoryStats.sort((a, b) => b.percentage - a.percentage);
+            
+            // 为每个分类创建分组
+            categoryStats.forEach(stat => {
+                const percentage = stat.percentage.toFixed(1);
+                
+                detailsHtml += `
+                    <div class="category-group">
+                        <div class="category-header" onclick="toggleCategoryDetails(this)">
+                            <span class="category-name">${stat.categoryName}</span>
+                            <span class="category-total expense-total">-$${stat.categoryTotal.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} (${percentage}%)</span>
+                            <span class="expand-icon">▼</span>
+                        </div>
+                        <div class="category-items" style="display: none;">
+                            ${stat.categoryTransactions.map(transaction => `
+                                <div class="transaction-item expense">
+                                    <div class="transaction-info">
+                                        <div class="transaction-title">${transaction.title}</div>
+                                        <div class="transaction-date">${new Date(transaction.date).toLocaleDateString('en-US')}</div>
+                                    </div>
+                                    <div class="transaction-amount expense">
+                                        -$${transaction.amount.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            // 调试信息：显示所有分类
+            console.log('Expense Categories:', Object.keys(groupedTransactions));
+            console.log('Category Mapping:', categoryStats.map(stat => ({categoryName: stat.categoryName, count: stat.categoryTransactions.length})));
+            console.log('Raw transaction categories:', expenseTransactions.map(t => t.category));
+            
+            showModal('Expense Details', detailsHtml);
+        }
+
+        // 显示弹窗
+        function showModal(title, content) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').innerHTML = content;
+            document.getElementById('detailModal').style.display = 'flex';
+        }
+
+        // 关闭弹窗
+        function closeModal() {
+            document.getElementById('detailModal').style.display = 'none';
+        }
+
+        // 显示反馈表单
+        function showFeedbackForm() {
+            document.getElementById('feedbackModal').style.display = 'flex';
+        }
+
+        // 隐藏反馈表单
+        function hideFeedbackForm() {
+            document.getElementById('feedbackModal').style.display = 'none';
+        }
+
+        // 发送反馈
+        function sendFeedback() {
+            const message = document.getElementById('feedbackMessage').value.trim();
+
+            if (!message) {
+                alert('Please enter your message!');
+                return;
+            }
+
+            // 构建邮件内容
+            const subject = 'Chat with Hamster Lady';
+            const body = `Message from user ${hamsterName}:\n\n${message}`;
+            const mailtoLink = `mailto:celiazheng21@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            
+            // 打开默认邮件客户端
+            window.open(mailtoLink);
+            
+            // 显示成功消息
+            alert('Message sent! Hamster Lady will reply soon!');
+            
+            // 清空表单并关闭弹窗
+            document.getElementById('feedbackMessage').value = '';
+            hideFeedbackForm();
+        }
+
+        // 验证邮箱格式
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+
+
+        // 切换分类详情展开/收起
+        function toggleCategoryDetails(headerElement) {
+            const categoryItems = headerElement.nextElementSibling;
+            const expandIcon = headerElement.querySelector('.expand-icon');
+            
+            if (categoryItems.style.display === 'none') {
+                categoryItems.style.display = 'block';
+                expandIcon.textContent = '▲';
+            } else {
+                categoryItems.style.display = 'none';
+                expandIcon.textContent = '▼';
+            }
+        }
+
+        // 获取分类名称
+        function getCategoryName(category, type = '') {
+            const categories = {
+                // 当前支出分类
+                'foodPurchase': 'Food & Groceries',
+                'restaurant': 'Restaurant & Takeout',
+                'fashion': 'Fashion, Beauty & Care',
+                'beauty': 'Fashion, Beauty & Care',
+                'ownVehicle': 'Vehicle & Public Transport',
+                'otherTransport': 'Vehicle & Public Transport',
+                'housing': 'Housing, Utilities & Pet Care',
+                'entertainment': 'Entertainment',
+                'study': 'Education & Research',
+                'pet': 'Housing, Utilities & Pet Care',
+                'medical': 'Medical & Healthcare',
+                'insurance': 'Insurance',
+                'taxes': 'Taxes',                
+                // 当前收入分类
+                'salary': 'Salary',
+                'bonus': 'Bonus',
+                'pocketMoney': 'Allowance',
+                'surprise': 'Surprise Income',
+                
+                // 旧分类名称映射（收入）
+                'partTime': 'Salary',
+                'parttime': 'Salary',
+                'allowance': 'Allowance',
+                'pocketmoney': 'Allowance',
+                'foodIncome': 'Surprise Income',
+                'clothingIncome': 'Surprise Income',
+                'transportIncome': 'Surprise Income',
+                'housingIncome': 'Surprise Income',
+                
+                // 旧分类名称映射（支出）
+                'snacks': 'Food & Groceries',
+                'stationery': 'Education & Research',
+                'clothing': 'Fashion, Beauty & Care',
+                'transport': 'Public Transport',
+                'food': 'Food & Groceries',
+                
+                'other': type === 'expense' ? 'Other Expenses' : 'Other Income'
+            };
+            return categories[category] || category;
+        }
+
+        // 更新余额
+        function updateBalance() {
+            const balance = filteredTransactions.reduce((total, transaction) => {
+                return total + (transaction.type === 'income' ? transaction.amount : -transaction.amount);
+            }, 0);
+
+            const balanceElement = document.getElementById('balance');
+            const balanceTitleElement = document.getElementById('balanceTitle');
+            
+            balanceElement.textContent = `$${balance.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            balanceTitleElement.textContent = `${hamsterName}'s Treasure`;
+            
+            // 添加余额弹跳动画
+            balanceElement.classList.add('updated');
+            setTimeout(() => {
+                balanceElement.classList.remove('updated');
+            }, 800);
+            
+            // 根据余额正负设置金额颜色
+            if (balance >= 0) {
+                // 盈余：坚果深棕色
+                balanceElement.style.color = '#8B5A2B';
+                balanceElement.style.textShadow = '0 2px 6px rgba(139, 90, 43, 0.3)';
+            } else {
+                // 亏损：果壳亮浅棕色
+                balanceElement.style.color = '#E6A857';
+                balanceElement.style.textShadow = '0 2px 6px rgba(230, 168, 87, 0.3)';
+            }
+        }
+
+        // 更新统计
+        function updateStats() {
+            const totalIncome = filteredTransactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + t.amount, 0);
+
+            const totalExpense = filteredTransactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + t.amount, 0);
+
+            const incomeElement = document.getElementById('totalIncome');
+            const expenseElement = document.getElementById('totalExpense');
+            
+            incomeElement.textContent = `$${totalIncome.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            expenseElement.textContent = `$${totalExpense.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            
+            // 添加弹跳动画
+            incomeElement.classList.add('updated');
+            expenseElement.classList.add('updated');
+            
+            setTimeout(() => {
+                incomeElement.classList.remove('updated');
+                expenseElement.classList.remove('updated');
+            }, 600);
+            
+            // 添加日期提示
+            const currentDate = new Date();
+            const currentYear = currentDate.getFullYear();
+            const currentMonth = currentDate.getMonth() + 1;
+            const currentDay = currentDate.getDate();
+            
+            // 如果选中的不是当前日期，显示提示
+            if (selectedYear !== currentYear || selectedMonth !== currentMonth || selectedDay !== currentDay) {
+                const dateIndicator = document.getElementById('dateIndicator');
+                if (!dateIndicator) {
+                    const statsContainer = document.querySelector('.stats');
+                    if (statsContainer) {
+                        const indicator = document.createElement('div');
+                        indicator.id = 'dateIndicator';
+                        indicator.style.cssText = 'font-size: 10px; color: #666; text-align: center; margin-top: 5px; font-style: italic;';
+                        indicator.textContent = `Showing data for ${getMonthName(selectedMonth)} ${selectedDay}, ${selectedYear}`;
+                        statsContainer.appendChild(indicator);
+                    }
+                } else {
+                    dateIndicator.textContent = `Showing data for ${getMonthName(selectedMonth)} ${selectedDay}, ${selectedYear}`;
+                }
+            } else {
+                const dateIndicator = document.getElementById('dateIndicator');
+                if (dateIndicator) {
+                    dateIndicator.remove();
+                }
+            }
+        }
+
+        // 更新图表
+        function updateCharts() {
+            const totalIncome = filteredTransactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + t.amount, 0);
+
+            const totalExpense = filteredTransactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + t.amount, 0);
+
+            const maxAmount = Math.max(totalIncome, totalExpense, 100); // 至少100作为基准
+
+            // 更新收入柱状图
+            const incomeBarFill = document.getElementById('incomeBarFill');
+            if (incomeBarFill) {
+                const incomeHeight = totalIncome > 0 ? (totalIncome / maxAmount) * 100 : 0;
+                incomeBarFill.style.height = `${incomeHeight}%`;
+            }
+
+            // 更新支出柱状图
+            const expenseBarFill = document.getElementById('expenseBarFill');
+            if (expenseBarFill) {
+                const expenseHeight = totalExpense > 0 ? (totalExpense / maxAmount) * 100 : 0;
+                expenseBarFill.style.height = `${expenseHeight}%`;
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+        // 显示用户名编辑弹窗
+        function showNameEdit() {
+            console.log('showNameEdit 被调用');
+            document.getElementById('hamsterNameInput').value = hamsterName;
+            document.getElementById('nameEditModal').style.display = 'flex';
+            document.getElementById('hamsterNameInput').focus();
+        }
+
+        // 隐藏用户名编辑弹窗
+        function hideNameEdit() {
+            document.getElementById('nameEditModal').style.display = 'none';
+        }
+
+        // 保存用户名
+        function saveHamsterName() {
+            const newName = document.getElementById('hamsterNameInput').value.trim();
+            if (newName) {
+                hamsterName = newName;
+                localStorage.setItem('hamsterName', hamsterName);
+                updateBalance(); // 更新余额显示中的用户名
+                hideNameEdit();
+            } else {
+                alert('请输入仓鼠名字！');
+            }
+        }
+
+        // 保存到本地存储
+        function saveTransactions() {
+            console.log('保存交易到localStorage:', transactions);
+            try {
+                localStorage.setItem('transactions', JSON.stringify(transactions));
+                console.log('交易保存成功');
+            } catch (error) {
+                console.error('保存交易失败:', error);
+            }
+        }
+
+        // 保存描述历史记录
+        function saveDescriptionHistory() {
+            localStorage.setItem('descriptionHistory', JSON.stringify(descriptionHistory));
+        }
+
+        // 添加描述到历史记录
+        function addToDescriptionHistory(description) {
+            if (!description || description.trim() === '') return;
+            
+            const desc = description.trim();
+            
+            // 查找是否已存在相同描述
+            const existingIndex = descriptionHistory.findIndex(item => item.text === desc);
+            
+            if (existingIndex !== -1) {
+                // 如果已存在，增加使用次数并更新时间戳
+                descriptionHistory[existingIndex].count += 1;
+                descriptionHistory[existingIndex].timestamp = Date.now();
+                
+                // 将该项移到开头
+                const item = descriptionHistory.splice(existingIndex, 1)[0];
+                descriptionHistory.unshift(item);
+            } else {
+                // 如果不存在，添加到开头
+                descriptionHistory.unshift({
+                    text: desc,
+                    timestamp: Date.now(),
+                    count: 1
+                });
+            }
+            
+            // 限制历史记录数量为20个
+            if (descriptionHistory.length > 20) {
+                descriptionHistory = descriptionHistory.slice(0, 20);
+            }
+            
+            saveDescriptionHistory();
+        }
+
+        // 获取常用描述（最近5个或最常用的）
+        function getCommonDescriptions() {
+            if (descriptionHistory.length === 0) return [];
+            
+            // 按使用次数和时间排序
+            const sorted = descriptionHistory
+                .sort((a, b) => {
+                    // 首先按使用次数排序
+                    if (a.count !== b.count) {
+                        return b.count - a.count;
+                    }
+                    // 然后按时间排序
+                    return b.timestamp - a.timestamp;
+                });
+            
+            return sorted.slice(0, 5).map(item => item.text);
+        }
+
+        // 更新描述提示列表
+        function updateDescriptionSuggestions() {
+            const commonDescriptions = getCommonDescriptions();
+            
+            // 更新收入描述提示
+            const incomeSuggestions = document.getElementById('incomeDescriptionSuggestions');
+            if (incomeSuggestions) {
+                incomeSuggestions.innerHTML = '';
+                commonDescriptions.forEach(desc => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'description-suggestion-btn';
+                    button.textContent = desc;
+                    button.onclick = () => {
+                        document.getElementById('incomeTitle').value = desc;
+                    };
+                    incomeSuggestions.appendChild(button);
+                });
+            }
+            
+            // 更新支出描述提示
+            const expenseSuggestions = document.getElementById('expenseDescriptionSuggestions');
+            if (expenseSuggestions) {
+                expenseSuggestions.innerHTML = '';
+                commonDescriptions.forEach(desc => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'description-suggestion-btn';
+                    button.textContent = desc;
+                    button.onclick = () => {
+                        document.getElementById('expenseTitle').value = desc;
+                    };
+                    expenseSuggestions.appendChild(button);
+                });
+            }
+        }
+
+        // 显示成功消息
+        function showSuccessMessage(type) {
+            // 创建一个临时的成功提示
+            const successDiv = document.createElement('div');
+            successDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: linear-gradient(45deg, #2ecc71, #27ae60);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 25px;
+                font-weight: bold;
+                z-index: 1000;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            `;
+            
+            // 根据消息类型设置不同的文本
+            if (type === '收入' || type === '支出') {
+                successDiv.textContent = `✅ ${type}记录添加成功！`;
+            } else {
+                successDiv.textContent = `✅ ${type}`;
+            }
+            
+            document.body.appendChild(successDiv);
+            
+            setTimeout(() => {
+                successDiv.remove();
+            }, 2000);
+        }
+
+        // 全局音频上下文
+
+
+        // 音效系统已移除 - 保持轻量级
+
+        // 音效系统已移除 - 保持轻量级
+
+        // 显示年份选择器
+        function showYearSelector() {
+            const yearOptions = document.getElementById('yearOptions');
+            yearOptions.innerHTML = '';
+            
+            // 获取现有数据中的年份
+            const existingYears = [...new Set(transactions.map(t => new Date(t.date).getFullYear()))];
+            const currentYear = new Date().getFullYear();
+            
+            // 生成年份范围：从使用前一年开始
+            const minYear = currentYear - 1; // 前一年
+            const maxYear = currentYear + 10; // 未来10年
+            const allYears = [];
+            
+            for (let year = minYear; year <= maxYear; year++) {
+                allYears.push(year);
+            }
+            
+            allYears.forEach(year => {
+                const button = document.createElement('button');
+                button.className = `year-option ${year === selectedYear ? 'active' : ''}`;
+                button.textContent = year;
+                button.onclick = () => selectYear(year);
+                yearOptions.appendChild(button);
+            });
+            
+            // 滚动到当前选中的年份
+            setTimeout(() => {
+                const activeButton = yearOptions.querySelector('.active');
+                if (activeButton) {
+                    activeButton.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 100);
+            
+            document.getElementById('yearSelectorOverlay').style.display = 'flex';
+        }
+
+        // 隐藏年份选择器
+        function hideYearSelector() {
+            document.getElementById('yearSelectorOverlay').style.display = 'none';
+        }
+
+        // 选择年份
+        function selectYear(year) {
+            const currentDate = new Date();
+            const currentYear = currentDate.getFullYear();
+            const currentMonth = currentDate.getMonth() + 1;
+            const currentDay = currentDate.getDate();
+            
+            selectedYear = year;
+            
+            // 如果选择的是当前年份，显示本年累计
+            if (year === currentYear) {
+                selectedMonth = currentMonth;
+                selectedDay = currentDay;
+            } else {
+                // 如果选择其他年份，显示该年份的1月1日
+                selectedMonth = 1;
+                selectedDay = 1;
+            }
+            
+            updateTimeDisplay();
+            applyTimeFilter();
+            hideYearSelector();
+        }
+
+        // 显示月份选择器
+        function showMonthSelector() {
+            // 清除所有月份按钮的active状态
+            document.querySelectorAll('.month-option').forEach((btn, index) => {
+                btn.classList.remove('active');
+                // 为当前选中的月份添加active状态
+                if (index + 1 === selectedMonth) {
+                    btn.classList.add('active');
+                }
+            });
+            // 显示月份选择器
+            document.getElementById('monthSelectorOverlay').style.display = 'flex';
+        }
+
+        // 隐藏月份选择器
+        function hideMonthSelector() {
+            const overlay = document.getElementById('monthSelectorOverlay');
+            if (overlay) {
+                overlay.style.display = 'none';
+            }
+        }
+
+        // 选择月份
+        function selectMonth(month) {
+            selectedMonth = month;
+            updateTimeDisplay();
+            applyTimeFilter();
+            hideMonthSelector();
+        }
+
+        // 显示日期选择器
+        function showDaySelector() {
+            const dayOptions = document.getElementById('dayOptions');
+            dayOptions.innerHTML = '';
+            
+            // 计算该月的天数
+            const daysInMonth = new Date(selectedYear, selectedMonth, 0).getDate();
+            
+            for (let day = 1; day <= daysInMonth; day++) {
+                const button = document.createElement('button');
+                button.className = `day-option ${day === selectedDay ? 'active' : ''}`;
+                button.textContent = day;
+                button.onclick = () => selectDay(day);
+                dayOptions.appendChild(button);
+            }
+            
+            document.getElementById('daySelectorOverlay').style.display = 'flex';
+        }
+
+        // 隐藏日期选择器
+        function hideDaySelector() {
+            document.getElementById('daySelectorOverlay').style.display = 'none';
+        }
+
+        // 选择日期
+        function selectDay(day) {
+            selectedDay = day;
+            updateTimeDisplay();
+            applyTimeFilter();
+            hideDaySelector();
+        }
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            init();
+            initCoinSystem(); // 初始化金币系统
+            
+            // 添加页面点击事件来激活音频
+            document.addEventListener('click', function() {
+                enableAudio();
+            }, { once: true }); // 只执行一次
+        });
+
+        // 回车键提交
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                // 检查哪个表单是可见的
+                if (document.getElementById('incomeForm').style.display === 'block') {
+                    addIncome();
+                } else if (document.getElementById('expenseForm').style.display === 'block') {
+                    addExpense();
+                }
+            }
+        });
+
+        // 点击弹窗外部关闭
+        document.getElementById('detailModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        document.getElementById('nameEditModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideNameEdit();
+            }
+        });
+
+        // 点击选择器外部关闭
+        document.getElementById('yearSelectorOverlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideYearSelector();
+            }
+        });
+
+        document.getElementById('monthSelectorOverlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideMonthSelector();
+            }
+        });
+
+        document.getElementById('daySelectorOverlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideDaySelector();
+            }
+        });
+
+        // 获取月份名称
+        function getMonthName(month) {
+            const monthNames = [
+                'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+            ];
+            return monthNames[month - 1];
+        }
+
+        // 更新时间显示
+        function updateTimeDisplay() {
+            const currentDate = new Date();
+            const currentYear = currentDate.getFullYear();
+            const currentMonth = currentDate.getMonth() + 1;
+            const currentDay = currentDate.getDate();
+            
+            document.getElementById('currentYear').textContent = selectedYear;
+            document.getElementById('currentMonth').textContent = getMonthName(selectedMonth);
+            document.getElementById('currentDay').textContent = selectedDay;
+            
+            // 显示相应的累计提示
+            const monthlyIndicator = document.getElementById('monthlyIndicator');
+            const yearlyIndicator = document.getElementById('yearlyIndicator');
+            
+            if (selectedYear === currentYear && selectedMonth === currentMonth) {
+                // 显示当前月份累计
+                monthlyIndicator.style.display = 'block';
+                yearlyIndicator.style.display = 'none';
+                console.log('显示当前月份累计数据');
+            } else if (selectedYear !== currentYear) {
+                // 显示其他年份累计
+                monthlyIndicator.style.display = 'none';
+                yearlyIndicator.style.display = 'block';
+                console.log('显示其他年份累计数据');
+            } else {
+                // 显示历史月份数据
+                monthlyIndicator.style.display = 'none';
+                yearlyIndicator.style.display = 'none';
+            }
+        }
+
+        // 应用时间筛选
+        function applyTimeFilter() {
+            const currentDate = new Date();
+            const currentYear = currentDate.getFullYear();
+            const currentMonth = currentDate.getMonth() + 1;
+            const currentDay = currentDate.getDate();
+            
+            // 按选中的年、月、日筛选数据
+            filteredTransactions = transactions.filter(transaction => {
+                const transactionDate = new Date(transaction.date);
+                return transactionDate.getFullYear() === selectedYear && 
+                       transactionDate.getMonth() + 1 === selectedMonth &&
+                       transactionDate.getDate() === selectedDay;
+            });
+            
+            console.log('筛选后交易:', filteredTransactions);
+            
+            // 更新显示
+            updateBalance();
+            updateStats();
+            updateCharts();
+        }
+
+
+
+        // 显示年度统计
+        function showYearlyStats() {
+            // 获取所有年份数据
+            const allYears = [...new Set(transactions.map(t => new Date(t.date).getFullYear()))].sort((a, b) => b - a);
+            const currentDate = new Date();
+            const currentYear = currentDate.getFullYear();
+            
+            // 如果没有数据，显示提示
+            if (allYears.length === 0) {
+                const modal = document.createElement('div');
+                modal.className = 'modal';
+                modal.style.display = 'block';
+                modal.innerHTML = `
+                    <div class="modal-content" style="max-width: 400px;">
+                        <div class="modal-header">
+                            <h3>📈 Annual Statistics</h3>
+                            <button class="close-btn" onclick="this.parentElement.parentElement.parentElement.remove()">✕</button>
+                        </div>
+                        <div class="modal-body">
+                            <div style="text-align: center; padding: 40px 20px;">
+                                <div style="font-size: 48px; margin-bottom: 20px;">📊</div>
+                                <div style="font-size: 18px; color: #666;">No transaction data available</div>
+                                <div style="font-size: 14px; color: #999; margin-top: 10px;">Start recording your income and expenses to see annual statistics</div>
+                            </div>
+                            <div style="text-align: center; margin-top: 20px;">
+                                <button class="btn btn-submit" onclick="this.parentElement.parentElement.parentElement.remove()">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                return;
+            }
+            
+            // 显示年份选择弹窗
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 500px;">
+                    <div class="modal-header">
+                        <h3>📈 Select Year for Annual Statistics</h3>
+                        <button class="close-btn" onclick="this.parentElement.parentElement.parentElement.remove()">✕</button>
+                    </div>
+                    <div class="modal-body">
+                        <div style="margin: 20px 0;">
+                            <div style="font-size: 14px; color: #666; margin-bottom: 15px; text-align: center;">
+                                Choose a year to view detailed annual statistics
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                                ${allYears.map(year => `
+                                    <button class="btn-stats" onclick="showYearlyStatsForYear(${year})" 
+                                            style="background: linear-gradient(135deg, ${year === currentYear ? '#FFD700' : '#2196F3'}, ${year === currentYear ? '#FFA500' : '#1976D2'}); 
+                                                   color: white; border: none; padding: 15px; border-radius: 15px; font-size: 16px; font-weight: bold; cursor: pointer;">
+                                        ${year === currentYear ? '📅 ' : ''}${year}
+                                        ${year === currentYear ? '<br><span style="font-size: 12px;">(Current)</span>' : ''}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button class="btn btn-cancel" onclick="closeYearSelectModal()">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // 关闭年份选择弹窗
+        function closeYearSelectModal() {
+            // 移除弹窗
+            const modal = document.querySelector('.modal');
+            if (modal) {
+                modal.remove();
+            }
+            
+            // 重新应用时间筛选和更新数据
+            applyTimeFilter();
+        }
+
+        // 显示指定年份的年度统计
+        function showYearlyStatsForYear(selectedYear) {
+            // 关闭年份选择弹窗
+            const yearSelectModal = document.querySelector('.modal');
+            if (yearSelectModal) {
+                yearSelectModal.remove();
+            }
+            
+            const currentDate = new Date();
+            const currentYear = currentDate.getFullYear();
+            
+            // 筛选指定年份数据
+            const yearlyTransactions = transactions.filter(transaction => {
+                const transactionDate = new Date(transaction.date);
+                return transactionDate.getFullYear() === selectedYear;
+            });
+            
+            // 计算年度统计
+            const yearlyIncome = yearlyTransactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+            
+            const yearlyExpense = yearlyTransactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+            
+            const yearlyBalance = yearlyIncome - yearlyExpense;
+            
+            // 计算月度分布
+            const monthlyData = {};
+            for (let month = 1; month <= 12; month++) {
+                monthlyData[month] = { income: 0, expense: 0 };
+            }
+            
+            yearlyTransactions.forEach(transaction => {
+                const transactionDate = new Date(transaction.date);
+                const month = transactionDate.getMonth() + 1;
+                if (transaction.type === 'income') {
+                    monthlyData[month].income += parseFloat(transaction.amount);
+                } else {
+                    monthlyData[month].expense += parseFloat(transaction.amount);
+                }
+            });
+            
+            // 确定数据截止日期
+            let dataEndDate = '';
+            if (selectedYear === currentYear) {
+                dataEndDate = `(Data as of ${currentDate.toLocaleDateString()})`;
+            } else {
+                const lastTransaction = yearlyTransactions.sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+                if (lastTransaction) {
+                    dataEndDate = `(Last transaction: ${new Date(lastTransaction.date).toLocaleDateString()})`;
+                } else {
+                    dataEndDate = '(No transactions in this year)';
+                }
+            }
+            
+            // 显示年度统计弹窗
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.id = 'yearlyStatsModal';
+            modal.style.display = 'block';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 700px; max-height: 85vh; overflow-y: auto;">
+                    <div class="modal-header">
+                        <h3>📈 ${selectedYear} Annual Statistics</h3>
+                        <button class="close-btn" onclick="closeYearlyStatsModal()">✕</button>
+                    </div>
+                    <div class="modal-body">
+                        <div style="text-align: center; margin-bottom: 15px; font-size: 12px; color: #666;">
+                            ${dataEndDate}
+                        </div>
+                        <div style="display: flex; justify-content: space-around; margin: 20px 0;">
+                            <div style="text-align: center;">
+                                <div style="font-size: 24px; font-weight: bold; color: #4CAF50; margin-bottom: 10px;">
+                                    💰 $${yearlyIncome.toFixed(2)}
+                                </div>
+                                <div style="font-size: 14px; color: #666;">Total Income</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 24px; font-weight: bold; color: #f44336; margin-bottom: 10px;">
+                                    💸 $${yearlyExpense.toFixed(2)}
+                                </div>
+                                <div style="font-size: 14px; color: #666;">Total Expense</div>
+                            </div>
+                        </div>
+                        <div style="text-align: center; margin: 20px 0; padding: 15px; background: #f5f5f5; border-radius: 10px;">
+                            <div style="font-size: 28px; font-weight: bold; color: ${yearlyBalance >= 0 ? '#4CAF50' : '#f44336'}; margin-bottom: 10px;">
+                                ${yearlyBalance >= 0 ? '📈' : '📉'} $${Math.abs(yearlyBalance).toFixed(2)}
+                            </div>
+                            <div style="font-size: 14px; color: #666;">Annual Net Balance</div>
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <h4 style="text-align: center; margin-bottom: 15px;">📊 Monthly Breakdown</h4>
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                                ${Object.entries(monthlyData).map(([month, data]) => {
+                                    const monthlyBalance = data.income - data.expense;
+                                    return `
+                                        <div style="padding: 10px; border: 1px solid #ddd; border-radius: 8px; text-align: center;">
+                                            <div style="font-weight: bold; color: #333; margin-bottom: 5px;">${getMonthName(parseInt(month))}</div>
+                                            <div style="font-size: 12px; color: #4CAF50;">+$${data.income.toFixed(2)}</div>
+                                            <div style="font-size: 12px; color: #f44336;">-$${data.expense.toFixed(2)}</div>
+                                            <div style="font-size: 12px; font-weight: bold; color: ${monthlyBalance >= 0 ? '#4CAF50' : '#f44336'}; margin-top: 3px; border-top: 1px solid #eee; padding-top: 3px;">
+                                                ${monthlyBalance >= 0 ? '+' : ''}$${monthlyBalance.toFixed(2)}
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button class="btn btn-submit" onclick="closeYearlyStatsModal()">Close</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // 关闭年度统计弹窗
+        function closeYearlyStatsModal() {
+            // 移除弹窗
+            const modal = document.getElementById('yearlyStatsModal');
+            if (modal) {
+                modal.remove();
+            }
+            
+            // 重新应用时间筛选和更新数据
+            applyTimeFilter();
+        }
+
+        // 金币系统变量 - 全局变量
+        window.userCoins = parseInt(localStorage.getItem('userCoins')) || 0;
+        window.lastCheckInDate = localStorage.getItem('lastCheckInDate') || '';
+        window.hamsterName = localStorage.getItem('hamsterName') || 'Hammy';
+        window.consecutiveDays = parseInt(localStorage.getItem('consecutiveDays')) || 0;
+        window.lastAppOpenDate = localStorage.getItem('lastAppOpenDate') || '';
+
+        // 更新金币显示
+        function updateCoinDisplay() {
+            const coinNumber = document.getElementById('coinNumber');
+            if (coinNumber) {
+                coinNumber.textContent = window.userCoins;
+            }
+        }
+
+        // 添加金币
+        function addCoins(amount, reason) {
+            window.userCoins += amount;
+            localStorage.setItem('userCoins', window.userCoins.toString());
+            updateCoinDisplay();
+            
+            // 金币闪烁动画
+            const coinDisplay = document.getElementById('coinDisplay');
+            if (coinDisplay) {
+                coinDisplay.style.animation = 'none';
+                setTimeout(() => {
+                    coinDisplay.style.animation = 'coinGlow 0.5s ease-in-out';
+                }, 10);
+            }
+            
+            console.log(`✅ +${amount} Coin for: ${reason}`);
+        }
+
+        // 每日签到检查
+        function checkDailySignIn() {
+            const today = new Date().toDateString();
+            
+            if (window.lastCheckInDate !== today) {
+                addCoins(1, 'Daily Check-in');
+                window.lastCheckInDate = today;
+                localStorage.setItem('lastCheckInDate', window.lastCheckInDate);
+                
+                // 检查连续天数
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                const yesterdayString = yesterday.toDateString();
+                
+                if (window.lastAppOpenDate === yesterdayString) {
+                    window.consecutiveDays++;
+                    if (window.consecutiveDays >= 7) {
+                        addCoins(1, '7-Day Streak Bonus');
+                        window.consecutiveDays = 0; // 重置连续天数
+                    }
+                } else {
+                    window.consecutiveDays = 1;
+                }
+                
+                localStorage.setItem('consecutiveDays', window.consecutiveDays.toString());
+                localStorage.setItem('lastAppOpenDate', today);
+                
+                console.log('✅ Daily check-in successful!');
+            }
+        }
+
+        // 排行榜功能已移除 - 保持轻量级
+
+        // 皮肤商店数据
+        const skinShopData = [
+            {
+                id: 'default',
+                name: 'I Love Nuts',
+                image: 'hamster-avatar.png',
+                price: 0,
+                owned: true
+            },
+            {
+                id: 'default-book',
+                name: 'I Love Accounting',
+                image: 'skins/basic/default-book-hamster.png',
+                price: 0,
+                owned: true
+            },
+            {
+                id: 'yoga-hamster',
+                name: 'Yoga',
+                image: 'skins/sport/yoga-hamster.png',
+                price: 10,
+                owned: false
+            },
+            {
+                id: 'tennis-hamster',
+                name: 'Tennis',
+                image: 'skins/sport/tennis-hamster.png',
+                price: 20,
+                owned: false
+            },
+            {
+                id: 'winter-hamster',
+                name: 'Winter',
+                image: 'skins/season/winter-hamster.png',
+                price: 30,
+                owned: false
+            },
+            {
+                id: 'summer-hamster',
+                name: 'Summer',
+                image: 'skins/season/summer-hamster.png',
+                price: 40,
+                owned: false
+            },
+            {
+                id: 'rainy-hamster',
+                name: 'Rainy',
+                image: 'skins/season/rainy-hamster.png',
+                price: 60,
+                owned: false
+            },
+            {
+                id: 'birthday-hamster',
+                name: 'Birthday',
+                image: 'skins/special/birthday-hamster.png',
+                price: 80,
+                owned: false
+            },
+            {
+                id: 'thanksgiving-hamster',
+                name: 'Thanksgiving',
+                image: 'skins/holiday/thanksgiving-hamster.png',
+                price: 100,
+                owned: false
+            },
+            {
+                id: 'christmas-hamster',
+                name: 'Christmas',
+                image: 'skins/holiday/christmas-hamster.png',
+                price: 120,
+                owned: false
+            },
+            {
+                id: 'space-hamster',
+                name: 'Space',
+                image: 'skins/special/space-hamster.png',
+                price: 200,
+                owned: false
+            },
+            {
+                id: 'golden-hamster',
+                name: 'Golden',
+                image: 'skins/special/golden-hamster.png',
+                price: 300,
+                owned: false
+            }
+        ];
+
+        // 当前使用的皮肤
+        window.currentSkin = localStorage.getItem('currentSkin') || 'default';
+        window.ownedSkins = JSON.parse(localStorage.getItem('ownedSkins')) || ['default', 'default-book'];
+
+        // 初始化金币系统
+        function initCoinSystem() {
+            updateCoinDisplay();
+            checkDailySignIn();
+            updateSkinDisplay();
+        }
+
+        // 显示皮肤商店
+        function showSkinShop() {
+            const modal = document.getElementById('skinShopModal');
+            const content = document.getElementById('skinShopContent');
+            
+            let html = '<div class="skin-shop-header">🌟 Hamster Lifestyle</div>';
+            html += '<div class="skin-grid">';
+            
+            skinShopData.forEach(skin => {
+                const isOwned = window.ownedSkins.includes(skin.id);
+                const isCurrent = window.currentSkin === skin.id;
+                const isSelected = false;
+                
+                let itemClass = 'skin-item';
+                if (isOwned) itemClass += ' owned';
+                if (isCurrent) itemClass += ' current';
+                if (isSelected) itemClass += ' selected';
+                
+                html += `<div class="${itemClass}" onclick="selectSkin('${skin.id}')" data-skin-id="${skin.id}">`;
+                
+                if (isCurrent) {
+                    html += '<div class="current-badge">Current</div>';
+                } else if (isOwned) {
+                    html += '<div class="owned-badge">Owned</div>';
+                }
+                
+                html += `<img src="${skin.image}" alt="${skin.name}" class="skin-image">`;
+                html += '<div class="skin-info" style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px;">';
+                html += `<div class="skin-name">${skin.name}</div>`;
+                
+                if (isOwned) {
+                    html += '<div class="skin-price">Owned</div>';
+                } else {
+                    html += `<div class="skin-price coins">💰 ${skin.price}</div>`;
+                }
+                html += '</div>';
+                
+                html += '</div>';
+            });
+            
+            html += '</div>';
+            html += '<div class="shop-actions">';
+            html += '<button class="coin-display" onclick="closeSkinShop()" style="margin: 10px auto; display: block; animation: none;">✅ Confirm</button>';
+            html += '</div>';
+            
+            content.innerHTML = html;
+            modal.style.display = 'block';
+        }
+
+        // 选择皮肤
+        function selectSkin(skinId) {
+            const skin = skinShopData.find(s => s.id === skinId);
+            if (!skin) return;
+            
+            const isOwned = window.ownedSkins.includes(skinId);
+            const isCurrent = window.currentSkin === skinId;
+            
+            if (isCurrent) {
+                alert('This skin is already equipped!');
+                return;
+            }
+            
+            if (isOwned) {
+                // 直接装备已拥有的皮肤
+                equipSkin(skinId);
+            } else {
+                // 直接购买并装备皮肤（一次点击完成）
+                if (window.userCoins >= skin.price) {
+                    buyAndEquipSkin(skinId);
+                } else {
+                    alert(`Not enough coins! You need ${skin.price} coins to buy this skin.`);
+                }
+            }
+        }
+
+        // 购买皮肤
+        function buySkin(skinId) {
+            const skin = skinShopData.find(s => s.id === skinId);
+            if (!skin) return;
+            
+            if (window.userCoins >= skin.price) {
+                window.userCoins -= skin.price;
+                window.ownedSkins.push(skinId);
+                
+                localStorage.setItem('userCoins', window.userCoins.toString());
+                localStorage.setItem('ownedSkins', JSON.stringify(window.ownedSkins));
+                
+                updateCoinDisplay();
+                
+                alert(`Successfully purchased "${skin.name}"!`);
+                
+                // 自动装备新购买的皮肤
+                equipSkin(skinId);
+                
+                // 刷新皮肤商店显示
+                showSkinShop();
+            }
+        }
+
+        // 购买并装备皮肤（一次点击完成）
+        function buyAndEquipSkin(skinId) {
+            const skin = skinShopData.find(s => s.id === skinId);
+            if (!skin) return;
+            
+            if (window.userCoins >= skin.price) {
+                // 扣除金币
+                window.userCoins -= skin.price;
+                window.ownedSkins.push(skinId);
+                window.currentSkin = skinId;
+                
+                // 保存数据
+                localStorage.setItem('userCoins', window.userCoins.toString());
+                localStorage.setItem('ownedSkins', JSON.stringify(window.ownedSkins));
+                localStorage.setItem('currentSkin', skinId);
+                
+                // 更新显示
+                updateCoinDisplay();
+                updateSkinDisplay();
+                
+                // 显示成功消息
+                showCustomAlert(`Successfully purchased and equipped "${skin.name}"!`);
+                
+                // 关闭皮肤商店
+                closeSkinShop();
+            }
+        }
+
+        // 装备皮肤
+        function equipSkin(skinId) {
+            const skin = skinShopData.find(s => s.id === skinId);
+            if (!skin) return;
+            
+            window.currentSkin = skinId;
+            localStorage.setItem('currentSkin', skinId);
+            
+            updateSkinDisplay();
+            showCustomAlert(`Equipped "${skin.name}"!`);
+            
+            closeSkinShop();
+        }
+
+        // 更新皮肤显示
+        function updateSkinDisplay() {
+            const skin = skinShopData.find(s => s.id === window.currentSkin);
+            if (skin) {
+                const hamsterImg = document.querySelector('.hamster-bg-img');
+                if (hamsterImg) {
+                    hamsterImg.src = skin.image;
+                }
+            }
+        }
+
+        // 关闭皮肤商店
+        function closeSkinShop() {
+            document.getElementById('skinShopModal').style.display = 'none';
+        }
+
+        // 显示自定义确认消息框
+        function showCustomAlert(message) {
+            document.getElementById('customAlertMessage').textContent = message;
+            document.getElementById('customAlertModal').style.display = 'flex';
+        }
+
+        // 关闭自定义确认消息框
+        function closeCustomAlert() {
+            document.getElementById('customAlertModal').style.display = 'none';
+        }
+
+
+
+
+
+
+
+    </script>
+
+    <!-- 排行榜弹窗已移除 - 保持轻量级 -->
+
+    <!-- 皮肤商店弹窗 -->
+    <div id="skinShopModal" class="skin-shop-modal">
+        <div class="skin-shop-content">
+            <span class="close-skin-shop" onclick="closeSkinShop()">✕</span>
+            <div id="skinShopContent"></div>
+        </div>
+    </div>
+
+    <!-- 自定义确认消息框 -->
+    <div id="customAlertModal" class="custom-alert-modal">
+        <div class="custom-alert-content">
+            <div class="custom-alert-message" id="customAlertMessage"></div>
+            <button class="coin-display" onclick="closeCustomAlert()" style="margin: 10px auto; display: block; animation: none;">✅ OK</button>
+        </div>
+    </div>
+
+    <!-- 点击皮肤商店弹窗外部关闭 -->
+    <script>
+        document.getElementById('skinShopModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeSkinShop();
+            }
+        });
+
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(function(registration) {
+                        console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                    })
+                    .catch(function(error) {
+                        console.log('ServiceWorker registration failed: ', error);
+                    });
+            });
+        }
+
+        // PWA Install Prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            console.log('PWA install prompt ready');
+        });
+    </script>
+</body>
+</html>
